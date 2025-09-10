@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>DesignCopilot</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header>
+    <h3>DesignCopilot</h3>
+    <p>WCAG 2.2 checks • layout graph • explainable critiques</p>
+  </header>
+
+  <section>
+    <button id="scan">Scan Selection</button>
+    <button id="send">Send to Backend</button>
+  </section>
+
+  <section>
+    <label>Backend URL</label>
+    <input id="backendUrl" placeholder="http://127.0.0.1:5001/analyze" />
+    <label>Tokens URL</label>
+    <input id="tokensUrl" placeholder="file://.../tokens.json or http(s) URL" />
+  </section>
+
+  <section id="results"></section>
+
+  <script>
+    const results = document.getElementById('results');
+    const backendUrl = document.getElementById('backendUrl');
+    const tokensUrl = document.getElementById('tokensUrl');
+
+    document.getElementById('scan').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'scan' } }, '*');
+    };
+    document.getElementById('send').onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'send-to-backend', backendUrl: backendUrl.value, tokensUrl: tokensUrl.value } }, '*');
+    };
+
+    onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      if (!msg) return;
+
+      if (msg.type === 'scan-result') {
+        results.innerHTML = `<pre>${JSON.stringify(msg.issues, null, 2)}</pre>`;
+      }
+      if (msg.type === 'backend-result') {
+        results.innerHTML = `<pre>${JSON.stringify(msg.payload, null, 2)}</pre>`;
+      }
+    };
+  </script>
+</body>
+</html>
